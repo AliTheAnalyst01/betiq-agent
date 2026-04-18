@@ -1,0 +1,51 @@
+# ============================================================
+#  Betting Agent — Central Config
+#  Edit this file to tune behaviour. No code changes needed.
+# ============================================================
+
+llm:
+  model: "qwen3:14b"
+  temperature: 0.3
+  max_tokens: 2048
+  ollama_base_url: "http://ollama:11434"
+
+safety:
+  dry_run: true              # MUST be true until system is validated
+  max_stake_per_bet: 10      # Hard ceiling in your currency
+  max_daily_loss: 50         # Agent stops for the day if exceeded
+  confidence_threshold: 70   # Min % confidence to place a bet
+  min_odds: 1.5              # Skip bets below this odds value
+  max_odds: 5.0              # Skip bets above this (too risky)
+  max_bets_per_day: 10
+
+memory:
+  blacklist_db: "/app/memory/blacklist.db"
+  session_dir: "/app/memory/sessions"
+  master_memory: "/app/memory/MASTER_MEMORY.md"
+  dream_consolidation_hour: 3   # Run at 3 AM local time
+
+scraper:
+  # List of free data sources (no API key needed)
+  flashscore_url: "https://www.flashscore.com"
+  sofascore_url: "https://api.sofascore.com/api/v1"
+  request_delay_seconds: 2      # Be polite to servers
+  timeout_seconds: 15
+
+playwright:
+  headless: true               # Set false for debugging
+  screenshot_on_action: true
+  screenshots_dir: "/app/screenshots"
+  # Selector config — update these when bet app UI changes
+  selectors:
+    login_username: "#username"
+    login_password: "#password"
+    login_button: "button[type='submit']"
+    bet_amount_input: ".stake-input"
+    place_bet_button: ".place-bet-btn"
+    confirm_button: ".confirm-bet-btn"
+
+logging:
+  dir: "/app/logs"
+  level: "INFO"
+  max_file_size_mb: 50
+  backup_count: 7

@@ -1,0 +1,77 @@
+version: "3.9"
+
+services:
+  ollama:
+    image: ollama/ollama
+    container_name: betting_ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+    # GPU support (comment out if no NVIDIA GPU)
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  betting-agent:
+    build:
+      context: ./agent
+      dockerfile: Dockerfile
+    container_name: betting_agent
+    ports:
+      - "8000:8000"
+    depends_on:
+      ollama:
+        condition: service_healthy
+    volumes:
+      - ./memory:/app/memory
+      - ./logs:/app/logs
+      - ./config.yaml:/app/config.yaml
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - MODEL_NAME=qwen3:14b
+      - DRY_RUN=true          # SAFETY: set to false only after validation
+      - MAX_STAKE=10           # Max bet in currency units (hardcoded safety)
+      - CONFIDENCE_THRESHOLD=70
+      - LOG_LEVEL=INFO
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+
+  playwright-runner:
+    build:
+      context: ./playwright
+      dockerfile: Dockerfile
+    container_name: betting_playwright
+    depends_on:
+      betting-agent:
+        condition: service_healthy
+    volumes:
+      - ./screenshots:/app/screenshots
+      - ./logs:/app/logs
+      - ./config.yaml:/app/config.yaml
+    environment:
+      - AGENT_URL=http://betting-agent:8000
+      - DRY_RUN=true
+    restart: unless-stopped
+
+volumes:
+  ollama_data:
+
+networks:
+  default:
+    name: betting_network

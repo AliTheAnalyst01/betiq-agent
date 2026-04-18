@@ -1,0 +1,42 @@
+# ── Secrets — NEVER commit ───────────────────────────────────────────────────
+.env
+*.env
+secrets.yaml
+credentials.json
+
+# ── Python ───────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# ── Virtual environment ───────────────────────────────────────────────────────
+venv/
+env/
+.venv/
+
+# ── Logs & Database ───────────────────────────────────────────────────────────
+logs/
+*.log
+*.db
+*.sqlite
+memory/*.db
+memory/sessions/
+memory/blacklist.json
+
+# ── IDE ───────────────────────────────────────────────────────────────────────
+.vscode/settings.json
+.idea/
+*.swp
+
+# ── OS ────────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Playwright ───────────────────────────────────────────────────────────────
+playwright/.auth/
+playwright/screenshots/
+screenshots/
+.pytest_cache/
